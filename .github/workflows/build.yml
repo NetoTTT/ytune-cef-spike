@@ -23,9 +23,31 @@ jobs:
       - name: Build (compile-only spike)
         run: cargo build --release --target ${{ matrix.target }} --verbose
 
-      - name: Upload binary
+      - name: Package binary + CEF runtime
+        if: success()
+        run: |
+          set -e
+          PKG=dist/ytune-cef-spike-${{ matrix.target }}
+          mkdir -p "$PKG"
+          cp target/${{ matrix.target }}/release/ytune-cef-spike "$PKG/"
+          CEF_DIR=$(find target/${{ matrix.target }}/release/build -maxdepth 2 -type d -name 'cef_macos_*' | head -n1)
+          if [ -z "$CEF_DIR" ]; then
+            echo "Could not locate CEF runtime dir" >&2
+            exit 1
+          fi
+          cp -R "$CEF_DIR"/. "$PKG/"
+          cat > "$PKG/run.sh" <<'EOF'
+          #!/bin/bash
+          DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+          export DYLD_FALLBACK_LIBRARY_PATH="$DIR:$DIR/Chromium Embedded Framework.framework/Libraries:$DYLD_FALLBACK_LIBRARY_PATH"
+          chmod +x "$DIR/ytune-cef-spike"
+          "$DIR/ytune-cef-spike"
+          EOF
+          chmod +x "$PKG/run.sh"
+
+      - name: Upload package
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: ytune-cef-spike-${{ matrix.target }}
-          path: target/${{ matrix.target }}/release/ytune-cef-spike
+          path: dist/ytune-cef-spike-${{ matrix.target }}
