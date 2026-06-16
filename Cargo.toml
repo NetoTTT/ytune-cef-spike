@@ -1,0 +1,25 @@
+[package]
+name = "ytune-cef-spike"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+default = ["accelerated_osr"]
+accelerated_osr = ["cef/accelerated_osr"]
+
+[package.metadata.cef.bundle]
+helper_name = "ytune_cef_spike_helper"
+
+[dependencies]
+cef = { version = "148.4.0+148.0.10", default-features = false, features = ["sandbox", "build-util"] }
+wgpu = "29"
+
+env_logger = "0.11"
+pollster = "0.4"
+winit = "0.30"
+bytemuck = { version = "1", features = ["derive"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-metal = { version = "0.3", features = ["objc2-io-surface"] }
+objc2-io-surface = "0.3.2"
