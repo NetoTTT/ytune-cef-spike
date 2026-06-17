@@ -45,6 +45,11 @@ jobs:
           EOF
           chmod +x "$PKG/run.sh"
 
+      - name: Ad-hoc sign for Gatekeeper
+        run: |
+          codesign --sign - --force --deep "$PKG/Chromium Embedded Framework.framework"
+          codesign --sign - --force --deep "$PKG/ytune-cef-spike"
+
       - name: Upload package
         if: success()
         uses: actions/upload-artifact@v4
