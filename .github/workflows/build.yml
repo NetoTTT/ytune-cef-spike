@@ -44,9 +44,6 @@ jobs:
           "$DIR/ytune-cef-spike"
           EOF
           chmod +x "$PKG/run.sh"
-
-      - name: Ad-hoc sign for Gatekeeper
-        run: |
           codesign --sign - --force --deep "$PKG/Chromium Embedded Framework.framework"
           codesign --sign - --force --deep "$PKG/ytune-cef-spike"
 
